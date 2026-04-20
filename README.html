@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Assisted Project Starter — Developer Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f17;
+      --bg-card: #141624;
+      --bg-elevated: #1c1f30;
+      --border: #252840;
+      --border-accent: #3d4270;
+      --text: #e2e4f0;
+      --text-muted: #7b82a8;
+      --text-dim: #555a7a;
+      --accent: #7c6fff;
+      --accent-soft: #a594ff;
+      --accent-glow: rgba(124, 111, 255, 0.15);
+      --green: #3dd68c;
+      --green-soft: rgba(61, 214, 140, 0.12);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.1);
+      --yellow: #fbbf24;
+      --yellow-soft: rgba(251, 191, 36, 0.1);
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.1);
+      --pink: #f472b6;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, #0d0f17 0%, #151027 50%, #0d1520 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 80px 24px 64px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% -10%, rgba(124,111,255,0.2), transparent);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(124,111,255,0.3);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-soft);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff 30%, var(--accent-soft));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+    .hero p {
+      color: var(--text-muted);
+      font-size: 17px;
+      max-width: 580px;
+      margin: 0 auto 32px;
+    }
+    .hero-tags {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .tag {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ── LAYOUT ── */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13, 15, 23, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-inner::-webkit-scrollbar { display: none; }
+    nav a {
+      display: block;
+      padding: 14px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    nav a:hover { color: var(--text); border-color: var(--accent); }
+
+    /* ── SECTIONS ── */
+    section {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    section:last-child { border-bottom: none; }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    h2 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+      margin: 32px 0 12px;
+    }
+    h4 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent-soft);
+      margin: 24px 0 8px;
+    }
+    .section-desc {
+      color: var(--text-muted);
+      margin-bottom: 36px;
+      font-size: 15px;
+      max-width: 640px;
+    }
+    p { color: var(--text-muted); margin-bottom: 12px; }
+    strong { color: var(--text); font-weight: 600; }
+
+    /* ── PHILOSOPHY GRID ── */
+    .principle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .principle-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .principle-card:hover { border-color: var(--border-accent); transform: translateY(-2px); }
+    .principle-icon { font-size: 24px; margin-bottom: 10px; }
+    .principle-card h4 { margin: 0 0 6px; color: #fff; font-size: 14px; }
+    .principle-card p { font-size: 13px; margin: 0; }
+
+    /* ── LIFECYCLE ── */
+    .lifecycle {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+      margin-top: 24px;
+    }
+    .lifecycle::before {
+      content: '';
+      position: absolute;
+      left: 20px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent), var(--pink));
+      border-radius: 2px;
+    }
+    .lifecycle-item {
+      display: flex;
+      gap: 20px;
+      padding: 16px 0;
+      position: relative;
+    }
+    .lifecycle-dot {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .lifecycle-dot.start { background: var(--accent); color: #fff; }
+    .lifecycle-dot.loop { background: var(--bg-elevated); border: 2px solid var(--accent); color: var(--accent); }
+    .lifecycle-body { padding-top: 6px; }
+    .lifecycle-body strong { color: #fff; display: block; margin-bottom: 2px; }
+    .lifecycle-body span { font-size: 13px; color: var(--text-muted); }
+    .lifecycle-divider {
+      text-align: center;
+      padding: 8px 0 8px 62px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: var(--border-accent); }
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .icon-purple { background: rgba(124,111,255,0.15); border: 1px solid rgba(124,111,255,0.3); }
+    .icon-green  { background: var(--green-soft);  border: 1px solid rgba(61,214,140,0.25); }
+    .icon-blue   { background: var(--blue-soft);   border: 1px solid rgba(96,165,250,0.25); }
+    .icon-yellow { background: var(--yellow-soft); border: 1px solid rgba(251,191,36,0.25); }
+    .icon-pink   { background: rgba(244,114,182,0.1); border: 1px solid rgba(244,114,182,0.25); }
+    .icon-red    { background: var(--red-soft);    border: 1px solid rgba(248,113,113,0.25); }
+    .icon-gray   { background: var(--bg-elevated); border: 1px solid var(--border); }
+
+    .card-title { font-size: 15px; font-weight: 600; color: #fff; }
+    .card-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .card p { font-size: 14px; }
+    .when-tag {
+      display: inline-block;
+      background: var(--accent-glow);
+      border: 1px solid rgba(124,111,255,0.25);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-soft);
+      margin-top: 10px;
+    }
+    .when-tag.green {
+      background: var(--green-soft);
+      border-color: rgba(61,214,140,0.25);
+      color: var(--green);
+    }
+    .when-tag.yellow {
+      background: var(--yellow-soft);
+      border-color: rgba(251,191,36,0.25);
+      color: var(--yellow);
+    }
+
+    /* ── CALLOUT ── */
+    .callout {
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 16px 0;
+      display: flex;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .callout-icon { font-size: 18px; flex-shrink: 0; }
+    .callout.tip    { background: var(--green-soft);  border: 1px solid rgba(61,214,140,0.2); }
+    .callout.warn   { background: var(--yellow-soft); border: 1px solid rgba(251,191,36,0.2); }
+    .callout.info   { background: var(--blue-soft);   border: 1px solid rgba(96,165,250,0.2); }
+    .callout.key    { background: var(--accent-glow); border: 1px solid rgba(124,111,255,0.25); }
+    .callout p { margin: 0; color: var(--text); }
+
+    /* ── CODE ── */
+    code {
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 7px;
+      color: var(--accent-soft);
+    }
+    pre {
+      background: #0a0c14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .code-comment { color: var(--text-dim); }
+    .code-green   { color: var(--green); }
+    .code-blue    { color: var(--blue); }
+    .code-yellow  { color: var(--yellow); }
+    .code-accent  { color: var(--accent-soft); }
+
+    /* ── COMMAND TABLE ── */
+    .cmd-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+    .cmd-table th {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 10px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .cmd-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .cmd-table tr:last-child td { border-bottom: none; }
+    .cmd-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .cmd-name {
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      color: var(--green);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .cmd-badge {
+      display: inline-block;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-size: 11px;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    /* ── STACK TABLE ── */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .stack-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .stack-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .stack-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .stack-row:last-child { border-bottom: none; }
+    .stack-label { color: var(--text-muted); }
+    .stack-value { color: var(--text); font-weight: 500; }
+
+    /* ── CHECKLIST ── */
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: border-color 0.2s;
+    }
+    .checklist li:hover { border-color: var(--border-accent); color: var(--text); }
+    .check-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 2px solid var(--border-accent);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .check-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ── PLATFORM ── */
+    .platform-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .platform-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .platform-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .platform-card pre {
+      margin: 0;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    /* ── FOLDER TREE ── */
+    .tree {
+      background: #0a0c14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      line-height: 2;
+      overflow-x: auto;
+    }
+    .tree-folder { color: var(--accent-soft); font-weight: 500; }
+    .tree-file   { color: var(--text-muted); }
+    .tree-empty  { color: var(--text-dim); }
+    .tree-comment{ color: var(--text-dim); font-style: italic; }
+    .tree-you    { color: var(--green); }
+    .tree-new    { color: var(--yellow); }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+    footer a { color: var(--accent-soft); text-decoration: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .platform-grid { grid-template-columns: 1fr; }
+      .principle-grid { grid-template-columns: 1fr 1fr; }
+      h2 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-badge">🤖 AI-First Development Template</div>
+  <h1>Project Starter Guide</h1>
+  <p>A structured, repeatable workflow for building full-stack applications with AI assistance. Works on Windows &amp; Linux.</p>
+  <div class="hero-tags">
+    <span class="tag">Next.js 15</span>
+    <span class="tag">TypeScript</span>
+    <span class="tag">Tailwind CSS v4</span>
+    <span class="tag">Neon Postgres</span>
+    <span class="tag">Claude / Antigravity</span>
+  </div>
+</div>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-inner">
+    <a href="#philosophy">Philosophy</a>
+    <a href="#structure">Structure</a>
+    <a href="#file-guide">File Guide</a>
+    <a href="#lifecycle">Lifecycle</a>
+    <a href="#step-by-step">Get Started</a>
+    <a href="#commands">Commands</a>
+    <a href="#platform">Cross-Platform</a>
+    <a href="#stacks">Tech Stacks</a>
+    <a href="#checklist">Checklist</a>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- ── PHILOSOPHY ── -->
+  <section id="philosophy">
+    <div class="section-label">💡 01 — Philosophy</div>
+    <h2>Plan First. Code Second. Validate Always.</h2>
+    <p class="section-desc">This template is built around a structured, repeatable development cycle. The AI assistant is treated like a junior developer who needs complete context to do great work.</p>
+    <div class="principle-grid">
+      <div class="principle-card">
+        <div class="principle-icon">🧠</div>
+        <h4>Context is King</h4>
+        <p>The AI works better with complete, organized context. More context = better code.</p>
+      </div>
+      <div class="principle-card">
+        <div class="principle-icon">📄</div>
+        <h4>Document Before Code</h4>
+        <p>A good plan prevents bad implementations. Never skip the planning step.</p>
+      </div>
+      <div class="principle-card">
+        <div class="principle-icon">✅</div>
+        <h4>Validate Every Step</h4>
+        <p>Every task should have a validation command. Run it before moving on.</p>
+      </div>
+      <div class="principle-card">
+        <div class="principle-icon">🔁</div>
+        <h4>Incremental Delivery</h4>
+        <p>Break features into small, testable phases. Ship early, improve often.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STRUCTURE ── -->
+  <section id="structure">
+    <div class="section-label">📁 02 — Folder Structure</div>
+    <h2>What's In This Template</h2>
+    <p class="section-desc">The template contains only two special folders. Your actual app code is scaffolded separately per project.</p>
+    <div class="tree">
+      <div><span class="tree-folder">project-root/</span></div>
+      <div>│</div>
+      <div>├── <span class="tree-folder">.agents/</span>          <span class="tree-comment">← AI stores feature plans here</span></div>
+      <div>│   └── <span class="tree-folder">plans/</span>         <span class="tree-comment">← one .md file per feature</span></div>
+      <div>│</div>
+      <div>├── <span class="tree-folder">.claude/</span>           <span class="tree-comment">← AI rules, commands &amp; product spec</span></div>
+      <div>│   ├── <span class="tree-folder">commands/</span>       <span class="tree-comment">← slash command definitions</span></div>
+      <div>│   │   ├── <span class="tree-file">init-project.md</span></div>
+      <div>│   │   ├── <span class="tree-file">prime.md</span></div>
+      <div>│   │   ├── <span class="tree-file">create-prd.md</span></div>
+      <div>│   │   ├── <span class="tree-file">create-rules.md</span></div>
+      <div>│   │   ├── <span class="tree-file">plan-feature.md</span></div>
+      <div>│   │   ├── <span class="tree-file">execute.md</span></div>
+      <div>│   │   └── <span class="tree-file">commit.md</span></div>
+      <div>│   ├── <span class="tree-folder">skills/</span>         <span class="tree-comment">← browser &amp; E2E testing skills</span></div>
+      <div>│   ├── <span class="tree-file">CLAUDE-template.md</span>  <span class="tree-comment">← blank rules template</span></div>
+      <div>│   └── <span class="tree-file">PRD.md</span>             <span class="tree-comment">← your product requirements doc</span></div>
+      <div>│</div>
+      <div>├── <span class="tree-you">CLAUDE.md</span>              <span class="tree-comment">← YOU create this (AI project rules)</span></div>
+      <div>├── <span class="tree-file">README.md</span>              <span class="tree-comment">← this guide</span></div>
+      <div>└── <span class="tree-new">[your app code]</span>        <span class="tree-comment">← scaffolded per project (src/, public/, etc.)</span></div>
+    </div>
+  </section>
+
+  <!-- ── FILE GUIDE ── -->
+  <section id="file-guide">
+    <div class="section-label">📂 03 — File Reference Guide</div>
+    <h2>What Every File Does</h2>
+    <p class="section-desc">Don't worry about memorizing this — use it as a dictionary. Look up a file when you're not sure what it's for.</p>
+
+    <h3>🗂️ The <code>.agents/</code> Folder</h3>
+    <div class="callout info"><span class="callout-icon">ℹ️</span><p>This is the AI's notebook. It stores one plan file per feature. You don't write these — the AI creates them when you run <code>/plan-feature</code>. You read and approve them before execution.</p></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-purple">📋</div>
+        <div>
+          <div class="card-title">.agents/plans/ — Feature Plans</div>
+          <div class="card-subtitle">Auto-created by AI · One file per feature</div>
+        </div>
+      </div>
+      <p>Each plan file is a detailed blueprint for implementing one feature. It includes: user story, list of files to create/modify, step-by-step tasks, validation commands, and links to docs.</p>
+      <div class="callout tip" style="margin-top:12px"><span class="callout-icon">✅</span><p><strong>Always review the plan before executing it.</strong> The plan is yours to read and approve — don't blindly run it.</p></div>
+      <span class="when-tag green">Created automatically by /plan-feature</span>
+    </div>
+
+    <h3>🗂️ The <code>.claude/</code> Folder</h3>
+    <div class="callout info"><span class="callout-icon">ℹ️</span><p>This folder teaches the AI how to work on your project. It contains slash commands (recipes for the AI), your product spec, and a template for your project rules. You set it up once — the AI uses it every session.</p></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-blue">🏗️</div>
+        <div>
+          <div class="card-title">.claude/PRD.md — Product Requirements Document</div>
+          <div class="card-subtitle">The blueprint of your app</div>
+        </div>
+      </div>
+      <p>Describes what you're building, who it's for, what features are included in the first version, and what success looks like. Think of it as the brief you'd hand an architect before building a house.</p>
+      <p><strong>Example contents:</strong> App purpose, target users, MVP features (✅ in scope), deferred features (❌ out of scope), success criteria.</p>
+      <span class="when-tag">Created by /create-prd · Update when product changes</span>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-gray">📝</div>
+        <div>
+          <div class="card-title">.claude/CLAUDE-template.md — Rules Template</div>
+          <div class="card-subtitle">Blank form for writing your project's AI rules</div>
+        </div>
+      </div>
+      <p>A blank structured template that the AI fills in when you run <code>/create-rules</code>. Sections include: Tech Stack, Commands, File Structure, Code Patterns. You rarely edit this directly — your actual rules file is <code>CLAUDE.md</code> at the root.</p>
+      <span class="when-tag yellow">Reference only — rarely edited directly</span>
+    </div>
+
+    <h3>📁 The <code>.claude/commands/</code> Folder — Slash Commands</h3>
+    <p>These are <strong>recipe cards for your AI assistant</strong>. Each file defines what the AI does when you type a specific command. They work automatically with Claude Code — for other tools, you reference them in chat.</p>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-green">⚙️</div>
+        <div>
+          <div class="card-title">init-project.md</div>
+          <div class="card-subtitle">How to scaffold and initialize a new project</div>
+        </div>
+      </div>
+      <p>Walks you through picking a framework (Next.js, Vite, FastAPI, etc.), installing dependencies, creating the environment file, and starting the dev server. Works on both Windows and Linux.</p>
+      <span class="when-tag green">Run once — at project start only (/init-project)</span>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-purple">🧠</div>
+        <div>
+          <div class="card-title">prime.md</div>
+          <div class="card-subtitle">Load full project context into the AI</div>
+        </div>
+      </div>
+      <p>Tells the AI to read your README, CLAUDE.md, PRD.md, and recent git history so it fully understands the codebase before helping you. Without priming, the AI might forget your conventions or what's already built.</p>
+      <div class="callout tip" style="margin-top: 12px;"><span class="callout-icon">💡</span><p>Think of it as: <em>"AI, wake up and read your briefing before we start work."</em></p></div>
+      <span class="when-tag green">Run at the start of EVERY work session (/prime)</span>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-blue">📄</div>
+        <div>
+          <div class="card-title">create-prd.md</div>
+          <div class="card-subtitle">Generate your Product Requirements Document</div>
+        </div>
+      </div>
+      <p>You describe your app idea in chat, then run this command. The AI asks clarifying questions and writes a complete PRD to <code>.claude/PRD.md</code> covering executive summary, user stories, MVP scope, tech stack, implementation phases, and success criteria.</p>
+      <span class="when-tag">At project start after describing your idea (/create-prd)</span>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-yellow">📐</div>
+        <div>
+          <div class="card-title">create-rules.md</div>
+          <div class="card-subtitle">Generate CLAUDE.md project rules from your codebase</div>
+        </div>
+      </div>
+      <p>Analyzes your code and generates a <code>CLAUDE.md</code> at the root with your project's conventions. Examples: "We use TypeScript strict mode", "API routes live in src/app/api/", "Run npm run lint before commits". <strong>Always review and edit the output.</strong></p>
+      <span class="when-tag">After scaffolding the app (/create-rules)</span>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-purple">🗺️</div>
+        <div>
+          <div class="card-title">plan-feature.md</div>
+          <div class="card-subtitle">Create a detailed implementation plan before coding</div>
+        </div>
+      </div>
+      <p>You describe a feature in plain English, and the AI researches your codebase, consults documentation, and produces a complete implementation plan to <code>.agents/plans/feature-name.md</code>. The plan tells any developer (or AI) exactly how to build the feature.</p>
+      <div class="callout key" style="margin-top:12px;"><span class="callout-icon">🔑</span><p><strong>Why this matters:</strong> More context in the plan = better code on the first attempt. Never skip this step.</p></div>
+      <span class="when-tag green">Before every new feature (/plan-feature [description])</span>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-green">▶️</div>
+        <div>
+          <div class="card-title">execute.md</div>
+          <div class="card-subtitle">Implement a feature from its plan</div>
+        </div>
+      </div>
+      <p>Reads a plan file and implements it step by step — creating files, writing code, and running validation commands at each task. The AI reports everything it does and stops if a validation fails.</p>
+      <span class="when-tag green">After reviewing a plan (/execute .agents/plans/your-feature.md)</span>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-pink">💾</div>
+        <div>
+          <div class="card-title">commit.md</div>
+          <div class="card-subtitle">Create a clean, structured git commit</div>
+        </div>
+      </div>
+      <p>Checks uncommitted changes and creates a well-formatted commit message following <a href="https://www.conventionalcommits.org/" style="color:var(--accent-soft)">Conventional Commits</a> format.</p>
+      <pre><code><span class="code-green">feat</span>: add user authentication with Google OAuth
+<span class="code-blue">fix</span>: resolve session timeout on mobile
+<span class="code-yellow">docs</span>: update README with setup instructions</code></pre>
+      <span class="when-tag green">After feature complete and all validations pass (/commit)</span>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-gray">🧪</div>
+        <div>
+          <div class="card-title">.claude/skills/ — Reusable Agent Capabilities</div>
+          <div class="card-subtitle">Advanced testing — not needed for beginners</div>
+        </div>
+      </div>
+      <p>Pre-built skills for browser automation and end-to-end testing. Use these when you want the AI to test your app by actually clicking through it like a real user. Come back to this after you're comfortable with the core workflow.</p>
+      <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+        <code>agent-browser/</code> — Browse &amp; interact with UI
+        &nbsp;·&nbsp;
+        <code>e2e-test/</code> — End-to-end test runner
+      </div>
+    </div>
+
+    <h3>📄 <code>CLAUDE.md</code> — The Most Important File</h3>
+    <div class="callout key"><span class="callout-icon">🔑</span><p><strong>This is the single most important file for AI output quality.</strong> A well-written CLAUDE.md dramatically improves what the AI produces because it always respects your project's specific patterns and conventions.</p></div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-purple">⭐</div>
+        <div>
+          <div class="card-title">CLAUDE.md (project root)</div>
+          <div class="card-subtitle">YOU create this · AI's standing instructions for your project</div>
+        </div>
+      </div>
+      <p>The AI's permanent briefing for your codebase. Contains: what the project is, the tech stack, how to run/build/test the app, file structure, naming conventions, and code patterns. Generated by <code>/create-rules</code> and then edited by you.</p>
+      <span class="when-tag">Generate after scaffolding (/create-rules) · Edit &amp; keep updated</span>
+    </div>
+  </section>
+
+  <!-- ── LIFECYCLE ── -->
+  <section id="lifecycle">
+    <div class="section-label">🔄 04 — Development Lifecycle</div>
+    <h2>The Full Workflow</h2>
+    <p class="section-desc">Follow this cycle for every project and every feature.</p>
+    <div class="lifecycle">
+      <div class="lifecycle-item">
+        <div class="lifecycle-dot start">1</div>
+        <div class="lifecycle-body"><strong>Scaffold the App</strong><span>Pick your framework and set up the project (<code>/init-project</code>)</span></div>
+      </div>
+      <div class="lifecycle-item">
+        <div class="lifecycle-dot start">2</div>
+        <div class="lifecycle-body"><strong>Write the PRD</strong><span>Describe your idea → AI generates <code>.claude/PRD.md</code> (<code>/create-prd</code>)</span></div>
+      </div>
+      <div class="lifecycle-item">
+        <div class="lifecycle-dot start">3</div>
+        <div class="lifecycle-body"><strong>Generate Project Rules</strong><span>AI analyzes codebase → generates <code>CLAUDE.md</code> (<code>/create-rules</code>)</span></div>
+      </div>
+      <div class="lifecycle-item">
+        <div class="lifecycle-dot start">4</div>
+        <div class="lifecycle-body"><strong>Prime the Agent</strong><span>Load full context at session start (<code>/prime</code>) — do this every time</span></div>
+      </div>
+      <div class="lifecycle-divider">↓ &nbsp; Repeat for every feature &nbsp; ↓</div>
+      <div class="lifecycle-item">
+        <div class="lifecycle-dot loop">5</div>
+        <div class="lifecycle-body"><strong>Plan the Feature</strong><span>Describe what you want → AI creates <code>.agents/plans/feature.md</code> (<code>/plan-feature</code>)</span></div>
+      </div>
+      <div class="lifecycle-item">
+        <div class="lifecycle-dot loop">6</div>
+        <div class="lifecycle-body"><strong>Review &amp; Approve</strong><span>Read the plan. Make sure it makes sense before executing</span></div>
+      </div>
+      <div class="lifecycle-item">
+        <div class="lifecycle-dot loop">7</div>
+        <div class="lifecycle-body"><strong>Execute the Plan</strong><span>AI implements step by step (<code>/execute .agents/plans/feature.md</code>)</span></div>
+      </div>
+      <div class="lifecycle-item">
+        <div class="lifecycle-dot loop">8</div>
+        <div class="lifecycle-body"><strong>Validate</strong><span>Run lint, tests, check the app manually</span></div>
+      </div>
+      <div class="lifecycle-item">
+        <div class="lifecycle-dot loop">9</div>
+        <div class="lifecycle-body"><strong>Commit</strong><span>Save your work with a clean commit message (<code>/commit</code>)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STEP BY STEP ── -->
+  <section id="step-by-step">
+    <div class="section-label">🛠️ 05 — Getting Started</div>
+    <h2>Starting a New Project</h2>
+    <p class="section-desc">Follow these steps exactly when creating a new project from this template.</p>
+
+    <h3>Step 1 — Copy the Template</h3>
+    <div class="platform-grid">
+      <div class="platform-card">
+        <div class="platform-label">🪟 Windows (PowerShell)</div>
+        <pre><code>git clone &lt;template-url&gt; my-new-app
+cd my-new-app
+Remove-Item -Recurse -Force .git
+git init</code></pre>
+      </div>
+      <div class="platform-card">
+        <div class="platform-label">🐧 Linux / macOS</div>
+        <pre><code>git clone &lt;template-url&gt; my-new-app
+cd my-new-app
+rm -rf .git
+git init</code></pre>
+      </div>
+    </div>
+
+    <h3>Step 2 — Scaffold Your Framework</h3>
+    <p>Use <code>/init-project</code> for the full list. Quick examples:</p>
+    <pre><code><span class="code-comment"># Next.js 15 (recommended for full-stack)</span>
+npx create-next-app@latest ./ --typescript --tailwind --app --src-dir --no-turbopack
+
+<span class="code-comment"># Vite + React (frontend only)</span>
+npx create-vite@latest ./ --template react-ts</code></pre>
+
+    <h3>Step 3 – 4: Create PRD and Rules</h3>
+    <p>Tell the AI what you're building, then run:</p>
+    <pre><code><span class="code-green">/create-prd</span>    <span class="code-comment"># generates .claude/PRD.md</span>
+<span class="code-green">/create-rules</span>  <span class="code-comment"># generates CLAUDE.md — review and edit it!</span></code></pre>
+
+    <h3>Step 5 – 9: Feature Loop</h3>
+    <pre><code><span class="code-green">/prime</span>                                    <span class="code-comment"># start of every session</span>
+<span class="code-green">/plan-feature</span> add user authentication     <span class="code-comment"># creates .agents/plans/add-user-auth.md</span>
+<span class="code-comment"># ... review the plan ...</span>
+<span class="code-green">/execute</span> .agents/plans/add-user-auth.md  <span class="code-comment"># implements step by step</span>
+<span class="code-comment"># ... validate manually ...</span>
+<span class="code-green">/commit</span>                                   <span class="code-comment"># clean git commit</span></code></pre>
+  </section>
+
+  <!-- ── COMMANDS ── -->
+  <section id="commands">
+    <div class="section-label">📖 06 — Commands Reference</div>
+    <h2>Slash Commands at a Glance</h2>
+    <p class="section-desc">Every command maps to a file in <code>.claude/commands/</code>. You can read any file to see exactly what the AI will do.</p>
+    <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;">
+      <table class="cmd-table">
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>What it does</th>
+            <th>When to use</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cmd-name">/init-project</span></td>
+            <td>Scaffold &amp; set up the project</td>
+            <td><span class="cmd-badge">Project start only</span></td>
+          </tr>
+          <tr>
+            <td><span class="cmd-name">/prime</span></td>
+            <td>Load full codebase context</td>
+            <td><span class="cmd-badge">Every session start</span></td>
+          </tr>
+          <tr>
+            <td><span class="cmd-name">/create-prd</span></td>
+            <td>Generate Product Requirements Doc</td>
+            <td><span class="cmd-badge">Project start</span></td>
+          </tr>
+          <tr>
+            <td><span class="cmd-name">/create-rules</span></td>
+            <td>Generate CLAUDE.md project rules</td>
+            <td><span class="cmd-badge">After scaffolding</span></td>
+          </tr>
+          <tr>
+            <td><span class="cmd-name">/plan-feature [name]</span></td>
+            <td>Create feature implementation plan</td>
+            <td><span class="cmd-badge">Before every feature</span></td>
+          </tr>
+          <tr>
+            <td><span class="cmd-name">/execute [plan-path]</span></td>
+            <td>Implement feature from plan</td>
+            <td><span class="cmd-badge">After reviewing plan</span></td>
+          </tr>
+          <tr>
+            <td><span class="cmd-name">/commit</span></td>
+            <td>Create structured git commit</td>
+            <td><span class="cmd-badge">After each feature</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout info" style="margin-top: 20px;"><span class="callout-icon">🤖</span><p>Using <strong>Claude Code</strong>? Type <code>/command-name</code> and it runs automatically. Using <strong>Antigravity / Cursor / other AI</strong>? Ask the AI to read and follow the relevant command file in <code>.claude/commands/</code>.</p></div>
+  </section>
+
+  <!-- ── CROSS PLATFORM ── -->
+  <section id="platform">
+    <div class="section-label">🌐 07 — Cross-Platform</div>
+    <h2>Windows &amp; Linux Compatibility</h2>
+    <p class="section-desc">This template is designed to work without changes on both platforms. Follow these rules to keep it that way.</p>
+
+    <h3>npm / Node.js Rules</h3>
+    <div class="card">
+      <div class="card-header"><div class="card-icon icon-green">✅</div><div><div class="card-title">Do this</div></div></div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:8px;">
+        <li style="color:var(--text-muted); font-size:14px;">Delete <code>package-lock.json</code> before running <code>npm install</code> on a new OS</li>
+        <li style="color:var(--text-muted); font-size:14px;">Use <code>npm install --legacy-peer-deps</code> for Next.js 15 / React 19 projects</li>
+        <li style="color:var(--text-muted); font-size:14px;">Use relative file paths with forward slashes in all docs</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon icon-red">❌</div><div><div class="card-title">Never do this</div></div></div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:8px;">
+        <li style="color:var(--text-muted); font-size:14px;">Never hardcode platform-specific packages in <code>package.json</code> like <code>@rollup/rollup-linux-x64-gnu</code> — npm installs the right binary automatically</li>
+        <li style="color:var(--text-muted); font-size:14px;">Never use absolute paths (e.g. <code>C:\Users\...</code>) in plan or doc files</li>
+      </ul>
+    </div>
+
+    <h3>Shell Commands — Always Provide Both</h3>
+    <div class="platform-grid">
+      <div class="platform-card">
+        <div class="platform-label">🐧 Linux / macOS</div>
+        <pre><code>cp .env.example .env.local
+rm -rf .git
+tree -L 3</code></pre>
+      </div>
+      <div class="platform-card">
+        <div class="platform-label">🪟 Windows (PowerShell)</div>
+        <pre><code>copy .env.example .env.local
+Remove-Item -Recurse -Force .git
+Get-ChildItem -Recurse -Depth 3</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STACKS ── -->
+  <section id="stacks">
+    <div class="section-label">🧰 08 — Tech Stacks</div>
+    <h2>Recommended Stacks</h2>
+    <p class="section-desc">Use this template with any of the following. Choose based on what you're building.</p>
+    <div class="stack-grid">
+      <div class="stack-card">
+        <div class="stack-header">🌐 Full-Stack Web App</div>
+        <div class="stack-row"><span class="stack-label">Framework</span><span class="stack-value">Next.js 15</span></div>
+        <div class="stack-row"><span class="stack-label">Language</span><span class="stack-value">TypeScript</span></div>
+        <div class="stack-row"><span class="stack-label">Styling</span><span class="stack-value">Tailwind CSS v4 + shadcn/ui</span></div>
+        <div class="stack-row"><span class="stack-label">Database</span><span class="stack-value">Neon Postgres + Drizzle ORM</span></div>
+        <div class="stack-row"><span class="stack-label">Auth</span><span class="stack-value">Neon Auth / Clerk / Auth.js</span></div>
+        <div class="stack-row"><span class="stack-label">Testing</span><span class="stack-value">Vitest + Testing Library</span></div>
+        <div class="stack-row"><span class="stack-label">Linting</span><span class="stack-value">Biome</span></div>
+      </div>
+      <div class="stack-card">
+        <div class="stack-header">⚡ Frontend SPA</div>
+        <div class="stack-row"><span class="stack-label">Framework</span><span class="stack-value">Vite + React</span></div>
+        <div class="stack-row"><span class="stack-label">Language</span><span class="stack-value">TypeScript</span></div>
+        <div class="stack-row"><span class="stack-label">Styling</span><span class="stack-value">Tailwind CSS + shadcn/ui</span></div>
+        <div class="stack-row"><span class="stack-label">State</span><span class="stack-value">Zustand / TanStack Query</span></div>
+        <div class="stack-row"><span class="stack-label">Testing</span><span class="stack-value">Vitest</span></div>
+      </div>
+      <div class="stack-card">
+        <div class="stack-header">🐍 Backend API (Python)</div>
+        <div class="stack-row"><span class="stack-label">Framework</span><span class="stack-value">FastAPI</span></div>
+        <div class="stack-row"><span class="stack-label">Language</span><span class="stack-value">Python 3.12+</span></div>
+        <div class="stack-row"><span class="stack-label">Packages</span><span class="stack-value">uv</span></div>
+        <div class="stack-row"><span class="stack-label">Database</span><span class="stack-value">PostgreSQL + SQLAlchemy</span></div>
+        <div class="stack-row"><span class="stack-label">Testing</span><span class="stack-value">pytest</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CHECKLIST ── -->
+  <section id="checklist">
+    <div class="section-label">📝 09 — Quick Start Checklist</div>
+    <h2>New Project Checklist</h2>
+    <p class="section-desc">Work through this list every time you start a new project from this template.</p>
+    <ul class="checklist">
+      <li><div class="check-num">1</div><div><strong>Copy template</strong> — remove old <code>.git</code>, run <code>git init</code></div></li>
+      <li><div class="check-num">2</div><div><strong>Scaffold framework</strong> — run <code>/init-project</code> to pick and scaffold your stack</div></li>
+      <li><div class="check-num">3</div><div><strong>Describe your app</strong> — tell the AI what you're building, run <code>/create-prd</code></div></li>
+      <li><div class="check-num">4</div><div><strong>Generate rules</strong> — run <code>/create-rules</code>, then review and edit <code>CLAUDE.md</code></div></li>
+      <li><div class="check-num">5</div><div><strong>First commit</strong> — <code>git add . && git commit -m "chore: init project from template"</code></div></li>
+      <li><div class="check-num">6</div><div><strong>Prime the agent</strong> — run <code>/prime</code> at the start of every work session from now on</div></li>
+      <li><div class="check-num">7</div><div><strong>Plan first feature</strong> — <code>/plan-feature [describe what you want]</code></div></li>
+      <li><div class="check-num">8</div><div><strong>Review the plan</strong> — read <code>.agents/plans/feature.md</code> carefully</div></li>
+      <li><div class="check-num">9</div><div><strong>Execute</strong> — <code>/execute .agents/plans/feature.md</code></div></li>
+      <li><div class="check-num">10</div><div><strong>Validate &amp; commit</strong> — run tests, check manually, then <code>/commit</code></div></li>
+      <li><div class="check-box"></div><div>♻️ <strong>Repeat steps 6–10</strong> for every new feature</div></li>
+    </ul>
+  </section>
+
+</div>
+
+<footer>
+  <p>Based on the AI-assisted workflow from <a href="https://github.com/coleam00/link-in-bio-page-builder">coleam00/link-in-bio-page-builder</a>, adapted into a universal starter template.</p>
+  <p style="margin-top: 8px;">Open <code>README.md</code> for the plain-text version · Open <code>README.html</code> for this visual guide.</p>
+</footer>
+
+</body>
+</html>
