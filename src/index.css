@@ -1,0 +1,18 @@
+/* Veridex design tokens — ported from .agents/plans/veridex-upload.html */
+:root{
+  --bg:#EAEEF2; --surface:#FFFFFF; --surface-2:#F4F7F9;
+  --ink:#13181E; --ink-soft:#586573; --ink-faint:#8A96A3;
+  --line:#DBE2E9; --line-strong:#C3CDD6;
+  --brand:#1B3A5B; --brand-2:#234D78; --bright:#2E6FB8;
+  --ok:#15834A; --ok-bg:#E4F3EA;
+  --partial:#B26C0E; --partial-bg:#FBF0DE;
+  --bad:#C0392B; --bad-bg:#FBE7E4;
+  --none:#697682; --none-bg:#EDF0F3;
+  --radius:10px;
+  --shadow:0 1px 2px rgba(19,24,30,.05), 0 6px 20px -8px rgba(19,24,30,.12);
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:'Archivo',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;}
+:focus-visible{outline:2px solid var(--bright);outline-offset:2px;border-radius:4px;}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}

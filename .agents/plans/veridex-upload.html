@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veridex — New Verification Run</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EAEEF2; --surface:#FFFFFF; --surface-2:#F4F7F9;
+    --ink:#13181E; --ink-soft:#586573; --ink-faint:#8A96A3;
+    --line:#DBE2E9; --line-strong:#C3CDD6;
+    --brand:#1B3A5B; --brand-2:#234D78; --bright:#2E6FB8;
+    --ok:#15834A; --ok-bg:#E4F3EA;
+    --partial:#B26C0E; --partial-bg:#FBF0DE;
+    --bad:#C0392B; --bad-bg:#FBE7E4;
+    --none:#697682;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(19,24,30,.05), 0 6px 20px -8px rgba(19,24,30,.12);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Archivo',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace;}
+
+  header.topbar{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;background-image:linear-gradient(180deg,rgba(255,255,255,.04),transparent);}
+  .topbar-inner{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:12px 24px;}
+  .brand{display:flex;align-items:baseline;gap:10px;}
+  .brand .logo{font-weight:800;letter-spacing:-.02em;font-size:19px;}
+  .brand .logo .dot{color:#7FB2E6;}
+  .brand .tag{font-size:11px;color:#A9C4DD;letter-spacing:.04em;text-transform:uppercase;}
+  .topbar .spacer{flex:1;}
+  .topbar .who{font-size:12px;color:#C5DAEC;}
+
+  .wrap{max-width:980px;margin:0 auto;padding:28px 24px 60px;}
+  .page-title{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0 0 4px;}
+  .page-sub{color:var(--ink-soft);margin:0 0 22px;font-size:14.5px;}
+
+  /* stepper */
+  .stepper{display:flex;align-items:center;gap:0;margin:0 0 26px;}
+  .step{display:flex;align-items:center;gap:9px;color:var(--ink-faint);font-weight:600;font-size:13px;}
+  .step .num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:'JetBrains Mono';font-size:12px;font-weight:700;background:var(--surface);border:1.5px solid var(--line-strong);color:var(--ink-faint);}
+  .step.done .num{background:var(--ok);border-color:var(--ok);color:#fff;}
+  .step.active{color:var(--ink);}
+  .step.active .num{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .step-line{flex:1;height:1.5px;background:var(--line-strong);margin:0 14px;min-width:24px;}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+  .card-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);}
+  .card-head .kicker{font-family:'JetBrains Mono';font-size:11px;font-weight:700;color:var(--brand-2);}
+  .card-head h2{margin:0;font-size:15px;font-weight:700;}
+  .card-head .req-star{margin-left:auto;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);}
+  .card-pad{padding:16px;}
+
+  /* dropzone */
+  .drop{border:1.5px dashed var(--line-strong);border-radius:10px;background:var(--surface-2);padding:26px 18px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;}
+  .drop:hover{border-color:var(--bright);background:#EFF5FB;}
+  .drop.drag{border-color:var(--bright);background:#E7F1FB;}
+  .drop .ic{width:42px;height:42px;border-radius:10px;margin:0 auto 10px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);font-family:'JetBrains Mono';font-weight:700;color:var(--bright);}
+  .drop .big{font-weight:600;font-size:14px;margin-bottom:3px;}
+  .drop .small{font-size:12px;color:var(--ink-faint);}
+  .drop .browse{color:var(--bright);font-weight:700;text-decoration:underline;}
+
+  /* uploaded file state */
+  .file-state{display:none;}
+  .file-state.show{display:block;}
+  .file-row{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;}
+  .file-row .ft{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font-family:'JetBrains Mono';font-size:11px;font-weight:700;flex:none;}
+  .ft.xls{background:var(--ok-bg);color:var(--ok);}
+  .ft.pdf{background:var(--bad-bg);color:var(--bad);}
+  .file-row .fn{flex:1;min-width:0;}
+  .file-row .fn .name{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .file-row .fn .sz{font-size:11.5px;color:var(--ink-faint);font-family:'JetBrains Mono';}
+  .file-row .replace{font-size:12px;font-weight:600;color:var(--bright);background:none;border:none;cursor:pointer;}
+  .file-row .replace:hover{text-decoration:underline;}
+
+  /* parse summary */
+  .summary{margin-top:13px;display:flex;flex-direction:column;gap:0;}
+  .sline{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;}
+  .sline:first-child{border-top:none;}
+  .sline .lbl{flex:1;color:var(--ink-soft);}
+  .sline .v{font-family:'JetBrains Mono';font-weight:500;}
+  .sline .ok{color:var(--ok);} .sline .warn{color:var(--partial);}
+  .pill-ok,.pill-warn{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;}
+  .pill-ok{background:var(--ok-bg);color:var(--ok);}
+  .pill-warn{background:var(--partial-bg);color:var(--partial);}
+
+  .cat-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;}
+  .cc{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-soft);}
+
+  .warn-note{display:flex;gap:9px;margin-top:12px;background:var(--partial-bg);border:1px solid #ECD3A3;border-radius:8px;padding:9px 11px;font-size:12.5px;color:#7A5208;}
+  .warn-note .wi{font-family:'JetBrains Mono';font-weight:700;color:var(--partial);flex:none;}
+
+  /* settings */
+  .settings{margin-top:16px;}
+  .settings .card-head .kicker{color:var(--brand-2);}
+  .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint);margin-bottom:6px;}
+  .field select,.field input{width:100%;font-family:inherit;font-size:13px;border:1px solid var(--line-strong);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);}
+  .field .hint{font-size:11.5px;color:var(--ink-faint);margin-top:5px;}
+  .field .mono-in{font-family:'JetBrains Mono';}
+
+  /* action bar */
+  .actionbar{display:flex;align-items:center;gap:14px;margin-top:22px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);}
+  .actionbar .status{font-size:13px;color:var(--ink-soft);}
+  .actionbar .status b{color:var(--ink);}
+  .actionbar .spacer{flex:1;}
+  .btn{font-family:inherit;font-size:14px;font-weight:700;border-radius:9px;padding:11px 20px;cursor:pointer;border:1px solid transparent;transition:background .15s,transform .05s,opacity .15s;}
+  .btn:active{transform:translateY(1px);}
+  .btn-secondary{background:#fff;color:var(--ink-soft);border-color:var(--line-strong);}
+  .btn-secondary:hover{border-color:var(--ink-faint);}
+  .btn-run{background:var(--brand);color:#fff;}
+  .btn-run:hover{background:var(--brand-2);}
+  .btn-run:disabled{opacity:.45;cursor:not-allowed;}
+
+  footer.note{max-width:980px;margin:0 auto;padding:0 24px 40px;font-size:11.5px;color:var(--ink-faint);}
+
+  @media (max-width:760px){
+    .grid,.set-grid{grid-template-columns:1fr;}
+    .stepper{flex-wrap:wrap;gap:10px;}
+    .step-line{display:none;}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+  :focus-visible{outline:2px solid var(--bright);outline-offset:2px;border-radius:4px;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="logo">Veridex<span class="dot">.</span></span><span class="tag">Compliance Verified</span></div>
+    <div class="spacer"></div>
+    <div class="who mono">RFP-2026-014 · Network &amp; Security Refresh</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1 class="page-title">New verification run</h1>
+  <p class="page-sub">Load your requirements, upload one vendor proposal, and Veridex will check the proposal against every requirement.</p>
+
+  <div class="stepper">
+    <div class="step done"><span class="num">✓</span>Requirements</div>
+    <span class="step-line"></span>
+    <div class="step active"><span class="num">2</span>Upload proposal</div>
+    <span class="step-line"></span>
+    <div class="step"><span class="num">3</span>Review &amp; score</div>
+  </div>
+
+  <div class="grid">
+
+    <!-- REQUIREMENTS -->
+    <div class="card">
+      <div class="card-head">
+        <span class="kicker">01</span>
+        <h2>Requirements</h2>
+        <span class="req-star">Spreadsheet</span>
+      </div>
+      <div class="card-pad">
+        <div class="file-state show">
+          <div class="file-row">
+            <span class="ft xls">XLSX</span>
+            <span class="fn"><span class="name">requirements_RFP-2026-014.xlsx</span><span class="sz">38 KB · uploaded</span></span>
+            <button class="replace">Replace</button>
+          </div>
+          <div class="summary">
+            <div class="sline"><span class="lbl">Requirements parsed</span><span class="v">8</span></div>
+            <div class="sline"><span class="lbl">Mandatory</span><span class="v">5</span></div>
+            <div class="sline"><span class="lbl">Weight column</span><span class="pill-ok">Detected</span></div>
+            <div class="sline"><span class="lbl">Validation</span><span class="pill-ok">All IDs unique</span></div>
+          </div>
+          <div class="cat-chips">
+            <span class="cc">Security</span><span class="cc">Technical</span><span class="cc">Availability</span><span class="cc">Support</span><span class="cc">Commercial</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROPOSAL -->
+    <div class="card">
+      <div class="card-head">
+        <span class="kicker">02</span>
+        <h2>Vendor proposal</h2>
+        <span class="req-star">PDF / Word</span>
+      </div>
+      <div class="card-pad">
+        <!-- empty dropzone -->
+        <div class="drop" id="drop">
+          <div class="ic">↑</div>
+          <div class="big">Drop the proposal here</div>
+          <div class="small">PDF or Word, up to 50 MB · or <span class="browse">browse files</span></div>
+        </div>
+
+        <!-- parsed state (hidden until "upload") -->
+        <div class="file-state" id="propState">
+          <div class="file-row">
+            <span class="ft pdf">PDF</span>
+            <span class="fn"><span class="name">NexaNet_Proposal_RFP-2026-014.pdf</span><span class="sz">4.2 MB · parsed</span></span>
+            <button class="replace" id="propReplace">Replace</button>
+          </div>
+          <div class="summary">
+            <div class="sline"><span class="lbl">Pages</span><span class="v">47</span></div>
+            <div class="sline"><span class="lbl">Tables extracted</span><span class="v">12</span></div>
+            <div class="sline"><span class="lbl">Parse quality</span><span class="pill-ok">Good</span></div>
+            <div class="sline"><span class="lbl">Scanned pages</span><span class="pill-warn">1 · OCR applied</span></div>
+          </div>
+          <div class="warn-note">
+            <span class="wi">!</span>
+            <span>Page 33 was scanned and read via OCR — text may be noisier. Citations from that page are flagged for closer review.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RUN SETTINGS (OpenAI) -->
+  <div class="card settings">
+    <div class="card-head">
+      <span class="kicker">03</span>
+      <h2>Run settings</h2>
+      <span class="req-star">OpenAI API</span>
+    </div>
+    <div class="card-pad">
+      <div class="set-grid">
+        <div class="field">
+          <label>Judgment model</label>
+          <select>
+            <option>gpt — structured outputs (recommended)</option>
+            <option>gpt — high reasoning</option>
+            <option>gpt — fast / lower cost</option>
+          </select>
+          <div class="hint">Returns strict JSON verdicts. A positive verdict without a citation is auto-rejected.</div>
+        </div>
+        <div class="field">
+          <label>Embedding model (retrieval)</label>
+          <select>
+            <option>text-embedding-3-large</option>
+            <option>text-embedding-3-small</option>
+          </select>
+          <div class="hint">Used to find candidate evidence per requirement.</div>
+        </div>
+        <div class="field">
+          <label>Evidence chunks per requirement</label>
+          <input class="mono-in" type="text" value="6" />
+          <div class="hint">Top-N passages the judge is allowed to read.</div>
+        </div>
+        <div class="field">
+          <label>Auto-route to review below</label>
+          <input class="mono-in" type="text" value="70% confidence" />
+          <div class="hint">Lower-confidence verdicts are flagged for a human first.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION BAR -->
+  <div class="actionbar">
+    <div class="status" id="status">Waiting for the vendor proposal — requirements are <b>ready</b>.</div>
+    <div class="spacer"></div>
+    <button class="btn btn-secondary">Save draft</button>
+    <button class="btn btn-run" id="runBtn" disabled>Start verification run</button>
+  </div>
+</div>
+
+<footer class="note">
+  Mockup · Veridex run setup. Proposal text is processed per run and isolated; enable zero-data-retention terms on the OpenAI API for commercially sensitive proposals.
+</footer>
+
+<script>
+  const drop = document.getElementById('drop');
+  const propState = document.getElementById('propState');
+  const runBtn = document.getElementById('runBtn');
+  const status = document.getElementById('status');
+  const replace = document.getElementById('propReplace');
+
+  function upload(){
+    drop.style.display='none';
+    propState.classList.add('show');
+    runBtn.disabled=false;
+    status.innerHTML='Ready to run — <b>8 requirements</b> against <b>1 proposal</b> (47 pages).';
+  }
+  function reset(){
+    propState.classList.remove('show');
+    drop.style.display='';
+    runBtn.disabled=true;
+    status.innerHTML='Waiting for the vendor proposal — requirements are <b>ready</b>.';
+  }
+
+  drop.addEventListener('click', upload);
+  drop.addEventListener('dragover', e=>{e.preventDefault();drop.classList.add('drag');});
+  drop.addEventListener('dragleave', ()=>drop.classList.remove('drag'));
+  drop.addEventListener('drop', e=>{e.preventDefault();drop.classList.remove('drag');upload();});
+  replace.addEventListener('click', reset);
+
+  runBtn.addEventListener('click', ()=>{
+    if(runBtn.disabled) return;
+    runBtn.textContent='Running…';
+    setTimeout(()=>runBtn.textContent='Start verification run',1400);
+  });
+</script>
+</body>
+</html>
